@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ArrowLeft, User, Save, X } from "lucide-react";
+import { ArrowLeft, User, MapPin, Clipboard, Save, X } from "lucide-react";
+import { useForm, Controller } from "react-hook-form";
 
 interface NovoAlunoPageProps {
   onVoltar: () => void;
@@ -86,8 +87,6 @@ const TextInput: React.FC<{
   />
 );
 
-// ── Página principal ──────────────────────────────────────────
-
 const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
   onVoltar,
   onSalvar,
@@ -110,18 +109,33 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
     return Object.keys(novosErros).length === 0;
   };
 
-  const handleSalvar = () => {
-    if (!validar()) return;
+  type FormCompleto = NovoAlunoForm & {
+    cep: string;
+    cidade: string;
+  };
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+  } = useForm<FormCompleto>({
+    defaultValues: {
+      ...initialForm,
+      cep: "",
+      cidade: "",
+    },
+  });
+
+  const handleSalvar = (data: FormCompleto) => {
     setSalvando(true);
     setTimeout(() => {
       setSalvando(false);
-      onSalvar(form);
+      onSalvar(data);
     }, 1000);
   };
 
   const handleLimpar = () => {
-    setForm(initialForm);
-    setErros({});
+    reset();
   };
 
   const [openSection, setOpenSection] = useState<string>("dados");
@@ -130,7 +144,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
     title: string;
     subtitle?: string;
     name: string;
-    icon?: React.ReactNode; // 👈 NOVO
+    icon?: React.ReactNode;
     children: React.ReactNode;
   }> = ({ title, subtitle, name, icon, children }) => {
     const isOpen = openSection === name;
@@ -150,9 +164,9 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
               : "#fff",
           }}
         >
-          {/* LADO ESQUERDO */}
+
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            {/* ÍCONE */}
+
             {icon && (
               <div
                 style={{
@@ -169,7 +183,6 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
               </div>
             )}
 
-            {/* TEXTO */}
             <div>
               <div
                 style={{ fontSize: "15px", fontWeight: 600, color: "#0f172a" }}
@@ -184,7 +197,6 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
             </div>
           </div>
 
-          {/* SETINHA */}
           <div style={{ fontSize: "12px", color: "#64748b" }}>
             {isOpen ? "▲" : "▼"}
           </div>
@@ -204,7 +216,6 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
         boxSizing: "border-box",
       }}
     >
-      {/* Header */}
       <div
         style={{
           display: "flex",
@@ -248,7 +259,6 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
         </div>
       </div>
 
-      {/* Card */}
       <div
         style={{
           background: "#ffffff",
@@ -263,14 +273,32 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
           name="dados"
           icon={<User size={20} color="white" />}
         >
-          {/* Nome */}
-          <div style={{ marginBottom: "20px" }}>
-            <Field label="Nome completo" required>
-              <TextInput value={form.nome} onChange={set("nome")} />
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "16px",
+            }}
+          >
+            <Field label="Nome Completo" required>
+              <Controller
+                name="nome"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => <TextInput {...field} />}
+              />
+            </Field>
+
+            <Field label="Cpf" required>
+              <Controller
+                name="cpf"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => <TextInput {...field} />}
+              />
             </Field>
           </div>
 
-          {/* Email + Telefone */}
           <div
             style={{
               display: "grid",
@@ -279,11 +307,21 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
             }}
           >
             <Field label="E-mail" required>
-              <TextInput value={form.email} onChange={set("email")} />
+              <Controller
+                name="email"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => <TextInput {...field} />}
+              />
             </Field>
 
-            <Field label="Telefone">
-              <TextInput value={form.telefone} onChange={set("telefone")} />
+            <Field label="Telefone" required>
+              <Controller
+                name="telefone"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => <TextInput {...field} />}
+              />
             </Field>
           </div>
         </Accordion>
@@ -292,6 +330,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
           title="Endereço"
           subtitle="Dados de localização"
           name="endereco"
+          icon={<MapPin size={20} color="white" />}
         >
           <div
             style={{
@@ -301,11 +340,19 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
             }}
           >
             <Field label="CEP">
-              <TextInput value={""} onChange={() => {}} />
+              <Controller
+                name="cep"
+                control={control}
+                render={({ field }) => <TextInput {...field} />}
+              />
             </Field>
 
             <Field label="Cidade">
-              <TextInput value={""} onChange={() => {}} />
+              <Controller
+                name="cidade"
+                control={control}
+                render={({ field }) => <TextInput {...field} />}
+              />
             </Field>
           </div>
         </Accordion>
@@ -314,6 +361,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
           title="Plano & Matrícula"
           subtitle="Informações do plano"
           name="plano"
+          icon={<Clipboard size={20} color="white" />}
         >
           <div
             style={{
@@ -323,28 +371,32 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
             }}
           >
             <Field label="Plano" required>
-              <select
-                value={form.plano}
-                onChange={(e) => set("plano")(e.target.value)}
-                style={inputStyle}
-              >
-                <option value="">Selecione</option>
-                <option value="Mensal">Mensal</option>
-                <option value="Anual">Anual</option>
-              </select>
+              <Controller
+                name="plano"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <select {...field} style={inputStyle}>
+                    <option value="">Selecione</option>
+                    <option value="Mensal">Mensal</option>
+                    <option value="Anual">Anual</option>
+                  </select>
+                )}
+              />
             </Field>
 
             <Field label="Data de Início">
-              <TextInput
-                value={form.dataInicio}
-                onChange={set("dataInicio")}
-                type="date"
+              <Controller
+                name="dataInicio"
+                control={control}
+                render={({ field }) => (
+                  <TextInput {...field} type="date" />
+                )}
               />
             </Field>
           </div>
         </Accordion>
 
-        {/* Footer actions */}
         <div
           style={{
             padding: "20px 28px",
@@ -374,8 +426,9 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
           >
             <X size={14} /> Limpar
           </button>
+
           <button
-            onClick={handleSalvar}
+            onClick={handleSubmit(handleSalvar)}
             disabled={salvando}
             style={{
               display: "flex",
