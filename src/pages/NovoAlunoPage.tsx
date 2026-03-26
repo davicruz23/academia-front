@@ -27,7 +27,6 @@ const initialForm: NovoAlunoForm = {
   dataInicio: "",
 };
 
-
 interface FieldProps {
   label: string;
   required?: boolean;
@@ -114,11 +113,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
     cidade: string;
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-  } = useForm<FormCompleto>({
+  const { control, handleSubmit, reset } = useForm<FormCompleto>({
     defaultValues: {
       ...initialForm,
       cep: "",
@@ -164,9 +159,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
               : "#fff",
           }}
         >
-
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-
             {icon && (
               <div
                 style={{
@@ -389,9 +382,7 @@ const NovoAlunoPage: React.FC<NovoAlunoPageProps> = ({
               <Controller
                 name="dataInicio"
                 control={control}
-                render={({ field }) => (
-                  <TextInput {...field} type="date" />
-                )}
+                render={({ field }) => <TextInput {...field} type="date" />}
               />
             </Field>
           </div>

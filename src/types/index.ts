@@ -1,4 +1,5 @@
 import React from "react";
+import type { Dispatch, SetStateAction } from "react";
 
 export interface Aluno {
   id: number;
@@ -36,11 +37,9 @@ export interface StatCardProps {
 
 export interface SidebarProps {
   sideOpen: boolean;
-  setSideOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  activeMenu: string;
-  setActiveMenu: (id: string) => void;
+  setSideOpen: Dispatch<SetStateAction<boolean>>;
   mobileOpen: boolean;
-  setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setMobileOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 export interface TopbarProps {

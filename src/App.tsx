@@ -1,13 +1,15 @@
 import React, { useState } from "react";
-import LoginPage from "./pages/LoginPage";
-import DashboardPage from "./pages/Dashboard";
+import { BrowserRouter } from "react-router-dom";
+import AppRoutes from "./routes/AppRoutes";
 
 const App: React.FC = () => {
   const [loggedIn, setLoggedIn] = useState<boolean>(false);
 
-  return loggedIn
-    ? <DashboardPage />
-    : <LoginPage onLogin={() => setLoggedIn(true)} />;
+  return (
+    <BrowserRouter>
+      <AppRoutes loggedIn={loggedIn} setLoggedIn={setLoggedIn} />
+    </BrowserRouter>
+  );
 };
 
 export default App;

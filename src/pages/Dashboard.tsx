@@ -1,7 +1,5 @@
-import React, { useState } from "react";
+import React from "react";
 import { Users, DollarSign, UserX, UserCheck } from "lucide-react";
-import Sidebar from "../components/Dashboard/Sidebar";
-import Topbar from "../components/Dashboard/Topbar";
 import StatCard from "../components/Dashboard/StatCard";
 import {
   RevenueChart,
@@ -9,85 +7,8 @@ import {
   PlanosChart,
 } from "../components/Dashboard/Charts";
 import RecentStudents from "../components/Dashboard/RecentStudents";
-import AlunosPage from "./AlunosPage";
-import NovoAlunoPage from "./NovoAlunoPage";
-import type { NovoAlunoForm } from "./NovoAlunoPage";
 
-type PageView =
-  | "dashboard"
-  | "alunos"
-  | "novo-aluno"
-  | "pagamentos"
-  | "inadimplentes"
-  | "atividades"
-  | "agenda"
-  | "configuracoes";
-
-const DashboardPage: React.FC = () => {
-  const [sideOpen, setSideOpen] = useState<boolean>(true);
-  const [activeMenu, setActiveMenu] = useState<PageView>("dashboard");
-  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
-
-  const sidebarWidth = sideOpen ? 240 : 70;
-
-  const handleMenuChange = (id: string) => setActiveMenu(id as PageView);
-
-  const handleSalvarAluno = (dados: NovoAlunoForm) => {
-    console.log("Novo aluno:", dados);
-    // TODO: chamar API Java aqui
-    setActiveMenu("alunos");
-  };
-
-  const renderPage = () => {
-    switch (activeMenu) {
-      case "alunos":
-        return <AlunosPage onNovo={() => setActiveMenu("novo-aluno")} />;
-      case "novo-aluno":
-        return (
-          <NovoAlunoPage
-            onVoltar={() => setActiveMenu("alunos")}
-            onSalvar={handleSalvarAluno}
-          />
-        );
-      default:
-        return <DashboardHome />;
-    }
-  };
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        background: "#f1f5f9",
-        fontFamily: "'Segoe UI', system-ui, sans-serif",
-      }}
-    >
-      <Sidebar
-        sideOpen={sideOpen}
-        setSideOpen={setSideOpen}
-        activeMenu={activeMenu === "novo-aluno" ? "alunos" : activeMenu}
-        setActiveMenu={handleMenuChange}
-        mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-      />
-      <main
-        style={{
-          flex: 1,
-          minWidth: 0,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        {" "}
-        <Topbar setMobileOpen={setMobileOpen} />
-        {renderPage()}
-      </main>
-    </div>
-  );
-};
-
-const DashboardHome: React.FC = () => (
+const DashboardPage: React.FC = () => (
   <div style={{ padding: "24px", flex: 1 }}>
     <div style={{ marginBottom: "24px" }}>
       <h2
@@ -104,6 +25,7 @@ const DashboardHome: React.FC = () => (
         Visão geral da academia — Março 2026
       </p>
     </div>
+
     <div
       style={{
         display: "flex",
@@ -145,6 +67,7 @@ const DashboardHome: React.FC = () => (
         trend={8}
       />
     </div>
+
     <div
       style={{
         display: "grid",
@@ -156,6 +79,7 @@ const DashboardHome: React.FC = () => (
       <RevenueChart />
       <InadimplentesChart />
     </div>
+
     <div
       style={{
         display: "grid",

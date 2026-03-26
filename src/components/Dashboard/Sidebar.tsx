@@ -13,6 +13,7 @@ import {
   Dumbbell,
 } from "lucide-react";
 import type { SidebarProps } from "../../types";
+import { useNavigate, useLocation } from "react-router-dom";
 
 interface MenuItem {
   id: string;
@@ -21,28 +22,28 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { id: "alunos", icon: Users, label: "Alunos" },
-  { id: "pagamentos", icon: CreditCard, label: "Pagamentos" },
-  { id: "inadimplentes", icon: AlertCircle, label: "Inadimplentes" },
-  { id: "atividades", icon: Activity, label: "Atividades" },
-  { id: "agenda", icon: Calendar, label: "Agenda" },
-  { id: "configuracoes", icon: Settings, label: "Configurações" },
+  { id: "/inicio", icon: LayoutDashboard, label: "Dashboard" },
+  { id: "/alunos", icon: Users, label: "Alunos" },
+  { id: "/pagamentos", icon: CreditCard, label: "Pagamentos" },
+  { id: "/inadimplentes", icon: AlertCircle, label: "Inadimplentes" },
+  { id: "/atividades", icon: Activity, label: "Atividades" },
+  { id: "/agenda", icon: Calendar, label: "Agenda" },
+  { id: "/configuracoes", icon: Settings, label: "Configurações" },
 ];
 
 const Sidebar: React.FC<SidebarProps> = ({
   sideOpen,
   setSideOpen,
-  activeMenu,
-  setActiveMenu,
   mobileOpen,
   setMobileOpen,
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const width = sideOpen ? 240 : 70;
 
   return (
     <>
-      {/* Mobile overlay */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
@@ -56,8 +57,8 @@ const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       <aside
-        style={{minHeight: "100vh",
-          
+        style={{
+          minHeight: "100vh",
           width: `${width}px`,
           background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)",
           display: "flex",
@@ -76,7 +77,6 @@ const Sidebar: React.FC<SidebarProps> = ({
             justifyContent: sideOpen ? "flex-start" : "center",
             borderBottom: "1px solid rgba(255,255,255,0.08)",
             minHeight: "70px",
-            flexShrink: 0,
           }}
         >
           <div
@@ -84,7 +84,6 @@ const Sidebar: React.FC<SidebarProps> = ({
               width: 38,
               height: 38,
               borderRadius: "10px",
-              flexShrink: 0,
               background: "linear-gradient(135deg, #3B82F6, #6366F1)",
               display: "flex",
               alignItems: "center",
@@ -93,13 +92,13 @@ const Sidebar: React.FC<SidebarProps> = ({
           >
             <Dumbbell size={20} color="white" />
           </div>
+
           {sideOpen && (
             <span
               style={{
                 color: "white",
                 fontWeight: 700,
                 fontSize: "17px",
-                whiteSpace: "nowrap",
               }}
             >
               FitManager
@@ -107,7 +106,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* Nav */}
+        {/* Menu */}
         <nav
           style={{
             flex: 1,
@@ -115,16 +114,16 @@ const Sidebar: React.FC<SidebarProps> = ({
             display: "flex",
             flexDirection: "column",
             gap: "4px",
-            overflowY: "auto",
           }}
         >
           {menuItems.map(({ id, icon: Icon, label }) => {
-            const active = activeMenu === id;
+            const active = location.pathname === id;
+
             return (
               <button
                 key={id}
                 onClick={() => {
-                  setActiveMenu(id);
+                  navigate(id);
                   setMobileOpen(false);
                 }}
                 style={{
@@ -140,22 +139,16 @@ const Sidebar: React.FC<SidebarProps> = ({
                   color: active ? "#60a5fa" : "rgba(255,255,255,0.5)",
                   fontSize: "14px",
                   fontWeight: active ? 600 : 400,
-                  transition: "all 0.15s ease",
                   width: "100%",
                   textAlign: "left",
                 }}
-                onMouseEnter={(e) => {
-                  if (!active)
-                    e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-                }}
-                onMouseLeave={(e) => {
-                  if (!active) e.currentTarget.style.background = "transparent";
-                }}
               >
-                <Icon size={18} style={{ flexShrink: 0 }} />
+                <Icon size={18} />
+
                 {sideOpen && (
                   <>
-                    <span style={{ whiteSpace: "nowrap" }}>{label}</span>
+                    <span>{label}</span>
+
                     {active && (
                       <div
                         style={{
@@ -179,15 +172,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           style={{
             padding: "12px",
             borderTop: "1px solid rgba(255,255,255,0.08)",
-            flexShrink: 0,
           }}
         >
           <button
             onClick={() => setSideOpen((v) => !v)}
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
               width: "100%",
               padding: "8px",
               borderRadius: "10px",
